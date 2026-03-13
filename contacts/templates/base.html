@@ -1,0 +1,167 @@
+{% load widget_tweaks %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Contact Book{% endblock %}</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="bg-gray-100 flex flex-col min-h-screen">
+
+    <!-- ================= HEADER / NAVBAR ================= -->
+    <header class="bg-blue-600 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+
+            <!-- Logo -->
+            <a href="{% url 'contacts:contact_list' %}" class="flex items-center space-x-2">
+                <span class="text-2xl">📒</span>
+                <span class="text-xl font-bold tracking-wide hover:text-gray-200 transition">Contact Book</span>
+            </a>
+
+            <!-- Hamburger button (mobile) -->
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Desktop navigation -->
+            <nav class="hidden md:flex items-center space-x-4">
+                <a href="{% url 'contacts:contact_list' %}"
+                    class="px-4 py-2 rounded hover:bg-blue-700 transition">Home</a>
+
+                {% if user.is_authenticated %}
+                <!-- User Dropdown -->
+                <div class="relative">
+                    <button id="user-dropdown-button"
+                        class="flex items-center space-x-1 px-4 py-2 bg-blue-500 rounded hover:bg-blue-700 transition">
+                        <span class="text-sm font-medium">{{ user.username }}</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    <!-- Dropdown menu -->
+                    <div id="user-dropdown-menu"
+                        class="absolute right-0 mt-2 w-40 bg-white text-gray-700 rounded shadow-lg hidden">
+                        <a href="{% url 'contacts:contact_list' %}"
+                            class="block px-4 py-2 hover:bg-gray-100">Home</a>
+                        <form method="POST" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                class="w-full text-left px-4 py-2 hover:bg-red-50 text-red-600">Logout</button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <a href="{% url 'login' %}"
+                    class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded transition">Login</a>
+                <a href="{% url 'contacts:register' %}"
+                    class="bg-indigo-500 hover:bg-indigo-600 px-4 py-2 rounded transition">Sign Up</a>
+                {% endif %}
+            </nav>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-blue-500">
+            <a href="{% url 'contacts:contact_list' %}" class="block px-4 py-2 hover:bg-blue-600">Home</a>
+
+            {% if user.is_authenticated %}
+            <a href="{% url 'contacts:contact_list' %}" class="block px-4 py-2 hover:bg-blue-600">Home</a>
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="block w-full text-left px-4 py-2 hover:bg-red-50 text-red-600">
+                    Logout
+                </button>
+            </form>
+            {% else %}
+            <a href="{% url 'login' %}" class="block px-4 py-2 hover:bg-green-600">Login</a>
+            <a href="{% url 'contacts:register' %}" class="block px-4 py-2 hover:bg-indigo-600">Sign Up</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- ================= MESSAGES ================= -->
+    <div class="max-w-6xl mx-auto mt-6 px-4">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="bg-green-100 border border-green-300 text-green-800 px-4 py-3 mb-4 rounded shadow-sm">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 py-6">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-gray-900 text-gray-300 mt-10">
+        <div class="max-w-7xl mx-auto px-4 py-8 grid md:grid-cols-3 gap-6">
+            <div>
+                <h3 class="text-lg font-semibold text-white mb-2">📒 Contact Book</h3>
+                <p class="text-sm text-gray-400">A simple and secure contact management application built with Django.
+                </p>
+            </div>
+            <div>
+                <h3 class="text-lg font-semibold text-white mb-2">Navigation</h3>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="{% url 'contacts:contact_list' %}" class="hover:text-white transition">Home</a></li>
+                    <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                    <li><a href="#" class="hover:text-white transition">Terms & Conditions</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-lg font-semibold text-white mb-2">Support</h3>
+                <ul class="space-y-2 text-sm">
+                    <li><a href="#" class="hover:text-white transition">Help Center</a></li>
+                    <li><a href="#" class="hover:text-white transition">Contact Support</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-gray-700 text-center py-4 text-sm text-gray-400">
+            © 2026 Contact Book App. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- ================= SCRIPTS ================= -->
+    <script>
+        // Mobile menu toggle
+        const mobileBtn = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // User dropdown toggle
+        const userBtn = document.getElementById('user-dropdown-button');
+        const userMenu = document.getElementById('user-dropdown-menu');
+        if (userBtn) {
+            userBtn.addEventListener('click', () => {
+                userMenu.classList.toggle('hidden');
+            });
+            window.addEventListener('click', function (e) {
+                if (!userBtn.contains(e.target) && !userMenu.contains(e.target)) {
+                    userMenu.classList.add('hidden');
+                }
+            });
+        }
+    </script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

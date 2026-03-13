@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+    {% block title %} Contact Book {% endblock %}
+  
+
+
+    {% block content %}
+
+<div class="max-w-md mx-auto mt-20 bg-white p-6 rounded shadow text-center">
+
+    <h2 class="text-xl font-bold mb-4">Delete Contact</h2>
+
+    <p class="mb-6">
+        Are you sure you want to delete
+        <span class="font-semibold">{{ contact.name }}</span>?
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="flex justify-center gap-4">
+
+            <a href="{% url 'contacts:contact_list' %}"
+               class="bg-gray-400 text-white px-4 py-2 rounded">
+               Cancel
+            </a>
+
+            <button type="submit"
+                class="bg-red-500 text-white px-4 py-2 rounded">
+                Delete
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+{% block title %}Contact List - Home{% endblock %}
+
+{% block content %}
+
+<div class="bg-white p-6 rounded-lg shadow-lg">
+
+    <!-- Header: Title + Add Contact -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+        <h2 class="text-2xl font-bold text-gray-800">Contacts</h2>
+        <a href="{% url 'contacts:contact_create' %}" 
+           class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-lg transition">
+           + Add Contact
+        </a>
+    </div>
+
+    <!-- Search bar -->
+    <form method="GET" class="mb-6">
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search contacts..."
+               class="w-full md:w-1/2 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" />
+    </form>
+
+    <!-- Contacts Table -->
+    <div class="overflow-x-auto">
+        <table class="min-w-full border border-gray-200 rounded-lg">
+            <thead class="bg-gray-100">
+                <tr class="text-gray-700 uppercase text-sm">
+                    <th class="p-3 border">Name</th>
+                    <th class="p-3 border">Email</th>
+                    <th class="p-3 border">Phone</th>
+                    <th class="p-3 border">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for contact in contacts %}
+                <tr class="text-center hover:bg-gray-50 transition">
+                    <td class="border p-3 text-gray-700 font-medium">{{ contact.name }}</td>
+                    <td class="border p-3 text-gray-600">{{ contact.email|default:"-" }}</td>
+                    <td class="border p-3 text-gray-600">{{ contact.phone|default:"-" }}</td>
+                    <td class="border p-3 flex justify-center gap-2 flex-wrap">
+                        <a href="{% url 'contacts:contact_update' contact.id %}" 
+                           class="bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1 rounded-lg transition">Edit</a>
+                        <a href="{% url 'contacts:contact_delete' contact.id %}" 
+                           class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg transition">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="p-4 text-gray-500">No contacts found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="mt-6 flex flex-wrap justify-center gap-2">
+        {% if contacts.has_previous %}
+        <a href="?page={{ contacts.previous_page_number }}" 
+           class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300 transition">Previous</a>
+        {% endif %}
+
+        <span class="px-4 py-2 bg-blue-600 text-white rounded font-medium">
+            Page {{ contacts.number }}
+        </span>
+
+        {% if contacts.has_next %}
+        <a href="?page={{ contacts.next_page_number }}" 
+           class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300 transition">Next</a>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}
